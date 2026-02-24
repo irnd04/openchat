@@ -18,7 +18,7 @@ spring:
     request:
       consistency: local-quorum
   thymeleaf:
-    cache: false
+    enabled: false
 
 server:
   port: 8080

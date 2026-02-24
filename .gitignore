@@ -14,3 +14,6 @@ build/
 out/
 .DS_Store
 *평가*.txt
+frontend/node_modules/
+src/main/resources/static/assets/
+src/main/resources/static/index.html

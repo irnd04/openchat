@@ -11,7 +11,6 @@ body {
     min-height: 100vh;
 }
 
-/* 공통 헤더 */
 .app-header {
     display: flex;
     justify-content: space-between;
@@ -21,9 +20,7 @@ body {
     border-bottom: 1px solid #333;
 }
 
-.app-header h2 {
-    color: #e94560;
-}
+.app-header h2 { color: #e94560; }
 
 .header-right {
     display: flex;
@@ -47,12 +44,9 @@ body {
     cursor: pointer;
     font-size: 0.85rem;
 }
+.btn-logout:hover { background: #333; }
 
-.btn-logout:hover {
-    background: #333;
-}
-
-/* 로그인 페이지 */
+/* Login */
 .auth-page {
     display: flex;
     justify-content: center;
@@ -77,7 +71,6 @@ body {
 
 .tab-bar {
     display: flex;
-    gap: 0;
     margin-bottom: 24px;
     border-radius: 8px;
     overflow: hidden;
@@ -94,19 +87,7 @@ body {
     font-size: 0.95rem;
     transition: all 0.2s;
 }
-
-.tab.active {
-    background: #e94560;
-    color: #fff;
-}
-
-.auth-form {
-    display: none;
-}
-
-.auth-form.active {
-    display: block;
-}
+.tab.active { background: #e94560; color: #fff; }
 
 .auth-form input {
     display: block;
@@ -120,10 +101,7 @@ body {
     font-size: 1rem;
     outline: none;
 }
-
-.auth-form input:focus {
-    border-color: #e94560;
-}
+.auth-form input:focus { border-color: #e94560; }
 
 .auth-form button {
     width: 100%;
@@ -135,10 +113,7 @@ body {
     font-size: 1rem;
     cursor: pointer;
 }
-
-.auth-form button:hover {
-    background: #c73652;
-}
+.auth-form button:hover { background: #c73652; }
 
 .error-msg {
     margin-top: 16px;
@@ -147,7 +122,7 @@ body {
     min-height: 1.2em;
 }
 
-/* 로비 */
+/* Lobby */
 .lobby-container {
     max-width: 600px;
     margin: 24px auto;
@@ -170,10 +145,7 @@ body {
     font-size: 1rem;
     outline: none;
 }
-
-.create-room input:focus {
-    border-color: #e94560;
-}
+.create-room input:focus { border-color: #e94560; }
 
 .create-room button, #send-btn {
     padding: 12px 24px;
@@ -184,10 +156,7 @@ body {
     font-size: 1rem;
     cursor: pointer;
 }
-
-.create-room button:hover, #send-btn:hover {
-    background: #c73652;
-}
+.create-room button:hover, #send-btn:hover { background: #c73652; }
 
 .room-list {
     display: flex;
@@ -205,25 +174,10 @@ body {
     transition: background 0.2s;
 }
 
-.room-info {
-    flex: 1;
-    cursor: pointer;
-}
-
-.room-item:hover {
-    background: #1a2a50;
-}
-
-.room-name {
-    font-size: 1.1rem;
-    font-weight: 500;
-}
-
-.room-meta {
-    font-size: 0.8rem;
-    color: #888;
-    margin-top: 4px;
-}
+.room-info { flex: 1; cursor: pointer; }
+.room-item:hover { background: #1a2a50; }
+.room-name { font-size: 1.1rem; font-weight: 500; }
+.room-meta { font-size: 0.8rem; color: #888; margin-top: 4px; }
 
 .btn-delete {
     padding: 6px 14px;
@@ -235,13 +189,9 @@ body {
     font-size: 0.85rem;
     margin-left: 12px;
 }
+.btn-delete:hover { background: #e94560; color: #fff; }
 
-.btn-delete:hover {
-    background: #e94560;
-    color: #fff;
-}
-
-/* 채팅 */
+/* Chat */
 .chat-container {
     display: flex;
     flex-direction: column;
@@ -266,14 +216,9 @@ body {
     cursor: pointer;
     font-size: 0.9rem;
 }
+#back-btn:hover { background: #333; }
 
-#back-btn:hover {
-    background: #333;
-}
-
-.chat-header h3 {
-    flex: 1;
-}
+.chat-header h3 { flex: 1; }
 
 .participant-badge {
     background: #0f3460;
@@ -313,15 +258,8 @@ body {
     text-transform: uppercase;
 }
 
-.participants-panel ul {
-    list-style: none;
-}
-
-.participants-panel li {
-    padding: 6px 0;
-    font-size: 0.9rem;
-    color: #ccc;
-}
+.participants-panel ul { list-style: none; }
+.participants-panel li { padding: 6px 0; font-size: 0.9rem; color: #ccc; }
 
 .message-bubble {
     max-width: 70%;
@@ -351,10 +289,7 @@ body {
     margin-bottom: 4px;
     color: #ffbd69;
 }
-
-.message-bubble.mine .sender {
-    color: rgba(255,255,255,0.7);
-}
+.message-bubble.mine .sender { color: rgba(255,255,255,0.7); }
 
 .message-bubble .time {
     font-size: 0.7rem;
@@ -388,20 +323,8 @@ body {
     font-size: 1rem;
     outline: none;
 }
+.chat-input input:focus { border-color: #e94560; }
 
-.chat-input input:focus {
-    border-color: #e94560;
-}
-
-::-webkit-scrollbar {
-    width: 6px;
-}
-
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #333;
-    border-radius: 3px;
-}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
