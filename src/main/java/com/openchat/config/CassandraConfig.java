@@ -64,4 +64,5 @@ public class CassandraConfig extends AbstractCassandraConfiguration {
                         .withNetworkReplication(DataCenterReplication.of(localDatacenter, 3))
         );
     }
+
 }

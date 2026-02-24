@@ -15,4 +15,9 @@ CREATE TABLE IF NOT EXISTS messages_by_room (
     content      TEXT,
     created_at   TIMESTAMP,
     PRIMARY KEY ((room_id, bucket), message_id)
-) WITH CLUSTERING ORDER BY (message_id DESC);
+) WITH CLUSTERING ORDER BY (message_id DESC)
+  AND compaction = {
+    'class': 'TimeWindowCompactionStrategy',
+    'compaction_window_unit': 'DAYS',
+    'compaction_window_size': 1
+  };
