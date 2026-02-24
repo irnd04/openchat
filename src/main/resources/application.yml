@@ -20,6 +20,9 @@ spring:
 
 server:
   port: 8080
+  error:
+    include-message: always
+    include-stacktrace: always
 
 jwt:
   secret: openchat-jwt-secret-key-must-be-at-least-256-bits-long-for-hs256

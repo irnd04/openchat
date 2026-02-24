@@ -21,6 +21,9 @@ public class ParticipantService {
     }
 
     public void joinRoom(Long roomId, String nickname) {
+        if (participantRepository.countByRoomIdAndNickname(roomId, nickname) > 0) {
+            return;
+        }
         RoomParticipant participant = RoomParticipant.create(tsidFactory.generate().toLong(), roomId, nickname, Instant.now());
         participantRepository.save(participant);
     }
@@ -36,6 +39,6 @@ public class ParticipantService {
     }
 
     public boolean isParticipant(Long roomId, String nickname) {
-        return participantRepository.existsByRoomIdAndNickname(roomId, nickname);
+        return participantRepository.countByRoomIdAndNickname(roomId, nickname) > 0;
     }
 }

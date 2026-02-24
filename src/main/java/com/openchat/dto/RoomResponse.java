@@ -1,5 +1,12 @@
 package com.openchat.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.time.Instant;
 
-public record RoomResponse(Long roomId, String roomName, String createdBy, Instant createdAt) {}
+public record RoomResponse(
+        @JsonFormat(shape = JsonFormat.Shape.STRING) Long roomId,
+        String roomName,
+        String createdBy,
+        Instant createdAt) {}

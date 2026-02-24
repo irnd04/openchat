@@ -18,17 +18,11 @@
         const msgRes = await Auth.apiFetch('/api/rooms/' + roomId + '/messages?limit=50');
         if (!msgRes) return;
 
-        // 입장
-        await Auth.apiFetch('/api/rooms/' + roomId + '/join', { method: 'POST' });
-
         const page = await msgRes.json();
         nextCursor = page.nextCursor;
         page.messages.reverse().forEach(m => appendMessage(m));
 
-        // 참여자 로드
-        await loadParticipants();
-
-        // WebSocket 연결
+        // WebSocket 연결 (참여자 등록은 STOMP chat.join에서 처리)
         connectWebSocket();
 
         // 이벤트 바인딩
@@ -122,9 +116,6 @@
 
     function leaveRoom() {
         if (stompClient) {
-            stompClient.send('/app/chat.leave/' + roomId, {}, '{}');
-            if (subscriptions.messages) subscriptions.messages.unsubscribe();
-            if (subscriptions.participants) subscriptions.participants.unsubscribe();
             stompClient.disconnect();
         }
         window.location.href = '/lobby';
