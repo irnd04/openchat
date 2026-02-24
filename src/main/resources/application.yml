@@ -17,6 +17,10 @@ spring:
     schema-action: create-if-not-exists
     request:
       consistency: local-quorum
+  data:
+    redis:
+      host: localhost
+      port: 6379
   thymeleaf:
     enabled: false
 

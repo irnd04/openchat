@@ -25,6 +25,11 @@ public class ChatController {
         return attrs != null ? (String) attrs.get("nickname") : null;
     }
 
+    private Long getUserId(SimpMessageHeaderAccessor accessor) {
+        Map<String, Object> attrs = accessor.getSessionAttributes();
+        return attrs != null ? (Long) attrs.get("userId") : null;
+    }
+
     @MessageMapping("/chat.sendMessage/{roomId}")
     @SendTo("/topic/room.{roomId}")
     public MessageResponse sendMessage(@DestinationVariable String roomId,

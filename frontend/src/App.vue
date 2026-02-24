@@ -29,6 +29,7 @@
               <div class="room-name">{{ room.roomName }}</div>
               <div class="room-meta">{{ room.createdBy }}</div>
             </div>
+            <span v-if="unreadCounts[room.roomId] > 0" class="unread-badge">{{ unreadCounts[room.roomId] }}</span>
             <button class="btn-leave" @click.stop="leaveRoom(room)" title="나가기">←</button>
             <button v-if="room.createdBy === auth.nickname" class="btn-delete" @click.stop="deleteRoom(room)">×</button>
           </div>
@@ -57,7 +58,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, reactive, watch, onUnmounted } from 'vue'
 import { useAuthStore } from './stores/auth'
 import api from './services/api'
 import * as stomp from './services/stomp'
@@ -71,16 +72,71 @@ const selectedRoomId = ref(null)
 const selectedRoomName = ref('')
 const browsing = ref(false)
 const allRooms = ref([])
+const unreadCounts = reactive({})
 
-onMounted(async () => {
-  if (auth.isAuthenticated) {
+// 방별 STOMP 구독 관리
+const roomSubscriptions = {}
+let readDebounceTimer = null
+
+watch(() => auth.isAuthenticated, async (isAuth) => {
+  if (isAuth) {
     await loadRooms()
+    stomp.setReconnectHandler(subscribeAllRooms)
+    await stomp.connect(auth.token)
+    subscribeAllRooms()
   }
+}, { immediate: true })
+
+onUnmounted(() => {
+  unsubscribeAllRooms()
 })
 
 async function loadRooms() {
   const { data } = await api.get('/rooms/my')
   rooms.value = data
+  // 서버에서 받은 unreadCount로 초기화
+  for (const room of data) {
+    unreadCounts[room.roomId] = room.unreadCount || 0
+  }
+}
+
+function subscribeAllRooms() {
+  unsubscribeAllRooms()
+  for (const room of rooms.value) {
+    subscribeRoom(room.roomId)
+  }
+}
+
+function subscribeRoom(roomId) {
+  if (roomSubscriptions[roomId]) return
+  const sub = stomp.subscribe(`/topic/room.${roomId}`, data => {
+    if (data.type === 'JOIN' || data.type === 'LEAVE' || data.type === 'ROOM_DELETED') return
+    if (selectedRoomId.value === roomId) {
+      // 현재 보고있는 방이면 debounce read 처리 (1초)
+      clearTimeout(readDebounceTimer)
+      readDebounceTimer = setTimeout(() => {
+        api.post(`/rooms/${roomId}/read`).catch(() => {})
+      }, 1000)
+    } else {
+      // 아니면 unread 증가
+      unreadCounts[roomId] = (unreadCounts[roomId] || 0) + 1
+    }
+  })
+  if (sub) roomSubscriptions[roomId] = sub
+}
+
+function unsubscribeRoom(roomId) {
+  if (roomSubscriptions[roomId]) {
+    roomSubscriptions[roomId].unsubscribe()
+    delete roomSubscriptions[roomId]
+  }
+}
+
+function unsubscribeAllRooms() {
+  for (const roomId of Object.keys(roomSubscriptions)) {
+    roomSubscriptions[roomId].unsubscribe()
+    delete roomSubscriptions[roomId]
+  }
 }
 
 async function createRoom() {
@@ -89,14 +145,22 @@ async function createRoom() {
   const { data } = await api.post('/rooms', { roomName: name })
   roomName.value = ''
   rooms.value.unshift(data)
+  unreadCounts[data.roomId] = 0
+  subscribeRoom(data.roomId)
   selectRoom(data.roomId)
 }
 
-function selectRoom(roomId) {
+async function selectRoom(roomId) {
   const room = rooms.value.find(r => r.roomId === roomId)
   selectedRoomId.value = roomId
   selectedRoomName.value = room?.roomName || ''
   browsing.value = false
+
+  // unread 리셋 + 서버에 읽음 표시
+  unreadCounts[roomId] = 0
+  try {
+    await api.post(`/rooms/${roomId}/read`)
+  } catch { /* ignore */ }
 }
 
 async function openBrowse() {
@@ -116,6 +180,8 @@ function isJoined(roomId) {
 async function joinRoom(room) {
   const { data } = await api.post(`/rooms/${room.roomId}/join`)
   rooms.value.unshift(data)
+  unreadCounts[data.roomId] = 0
+  subscribeRoom(data.roomId)
   browsing.value = false
   selectRoom(data.roomId)
 }
@@ -123,6 +189,8 @@ async function joinRoom(room) {
 async function leaveRoom(room) {
   if (!confirm('채팅방을 나가시겠습니까?')) return
   await api.delete(`/rooms/${room.roomId}/leave`)
+  unsubscribeRoom(room.roomId)
+  delete unreadCounts[room.roomId]
   rooms.value = rooms.value.filter(r => r.roomId !== room.roomId)
   if (selectedRoomId.value === room.roomId) {
     selectedRoomId.value = null
@@ -133,6 +201,8 @@ async function leaveRoom(room) {
 async function deleteRoom(room) {
   if (!confirm('정말 삭제하시겠습니까?')) return
   await api.delete('/rooms/' + room.roomId)
+  unsubscribeRoom(room.roomId)
+  delete unreadCounts[room.roomId]
   rooms.value = rooms.value.filter(r => r.roomId !== room.roomId)
   if (selectedRoomId.value === room.roomId) {
     selectedRoomId.value = null
@@ -141,6 +211,7 @@ async function deleteRoom(room) {
 }
 
 function handleLogout() {
+  unsubscribeAllRooms()
   stomp.disconnect()
   auth.logout()
 }

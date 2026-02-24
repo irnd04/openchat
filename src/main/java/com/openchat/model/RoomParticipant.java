@@ -14,6 +14,7 @@ public class RoomParticipant implements Persistable<Long> {
     @Id
     private Long id;
     private Long roomId;
+    private Long userId;
     private String nickname;
     private Instant joinedAt;
 
@@ -21,16 +22,17 @@ public class RoomParticipant implements Persistable<Long> {
     private boolean isNew = true;
 
     @PersistenceCreator
-    RoomParticipant(Long id, Long roomId, String nickname, Instant joinedAt) {
+    RoomParticipant(Long id, Long roomId, Long userId, String nickname, Instant joinedAt) {
         this.id = id;
         this.roomId = roomId;
+        this.userId = userId;
         this.nickname = nickname;
         this.joinedAt = joinedAt;
         this.isNew = false;
     }
 
-    public static RoomParticipant create(long id, Long roomId, String nickname, Instant joinedAt) {
-        RoomParticipant p = new RoomParticipant(id, roomId, nickname, joinedAt);
+    public static RoomParticipant create(long id, Long roomId, Long userId, String nickname, Instant joinedAt) {
+        RoomParticipant p = new RoomParticipant(id, roomId, userId, nickname, joinedAt);
         p.isNew = true;
         return p;
     }
@@ -42,6 +44,7 @@ public class RoomParticipant implements Persistable<Long> {
     public boolean isNew() { return isNew; }
 
     public Long getRoomId() { return roomId; }
+    public Long getUserId() { return userId; }
     public String getNickname() { return nickname; }
     public Instant getJoinedAt() { return joinedAt; }
 }

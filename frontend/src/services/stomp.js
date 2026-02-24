@@ -3,6 +3,11 @@ import { Client } from '@stomp/stompjs'
 
 let client = null
 let connectPromise = null
+let reconnectHandler = null
+
+export function setReconnectHandler(handler) {
+  reconnectHandler = handler
+}
 
 export function connect(token) {
   if (client?.connected) return Promise.resolve()
@@ -15,6 +20,7 @@ export function connect(token) {
       reconnectDelay: 3000,
       onConnect: () => {
         connectPromise = null
+        if (reconnectHandler) reconnectHandler()
         resolve()
       },
       onStompError: (frame) => {

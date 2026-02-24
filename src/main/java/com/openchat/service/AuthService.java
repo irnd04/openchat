@@ -47,7 +47,8 @@ public class AuthService {
         if (userOpt.isEmpty() || !passwordEncoder.matches(password, userOpt.get().getPassword())) {
             throw new IllegalArgumentException("닉네임 또는 비밀번호가 올바르지 않습니다.");
         }
-        return issueTokens(nickname);
+        User user = userOpt.get();
+        return issueTokens(user.getId(), user.getNickname());
     }
 
     public AuthResponse refresh(String refreshTokenStr) {
@@ -63,17 +64,18 @@ public class AuthService {
         }
 
         refreshTokenRepository.deleteByToken(refreshTokenStr);
-        return issueTokens(refreshToken.getNickname());
+        User user = userRepository.findById(refreshToken.getUserId()).orElseThrow();
+        return issueTokens(user.getId(), user.getNickname());
     }
 
-    private AuthResponse issueTokens(String nickname) {
-        String accessToken = jwtProvider.generateAccessToken(nickname);
+    private AuthResponse issueTokens(Long userId, String nickname) {
+        String accessToken = jwtProvider.generateAccessToken(userId, nickname);
         String refreshTokenStr = UUID.randomUUID().toString();
         Instant expiresAt = Instant.now().plusMillis(jwtProvider.getRefreshExpirationMs());
 
-        RefreshToken refreshToken = RefreshToken.create(tsidFactory.generate().toLong(), refreshTokenStr, nickname, expiresAt);
+        RefreshToken refreshToken = RefreshToken.create(tsidFactory.generate().toLong(), refreshTokenStr, userId, expiresAt);
         refreshTokenRepository.save(refreshToken);
 
-        return new AuthResponse(accessToken, refreshTokenStr, nickname);
+        return new AuthResponse(accessToken, refreshTokenStr, userId, nickname);
     }
 }

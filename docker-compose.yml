@@ -85,7 +85,24 @@ services:
     networks:
       - openchat-net
 
+  redis:
+    image: redis:7.4
+    container_name: openchat-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - openchat-net
+
 volumes:
+  redis-data:
   mysql-data:
   cassandra-1-data:
   cassandra-2-data:

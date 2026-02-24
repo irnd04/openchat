@@ -26,16 +26,20 @@ public class JwtProvider {
         this.refreshExpirationMs = refreshExpirationMs;
     }
 
-    public String generateAccessToken(String nickname) {
-        return buildToken(nickname, accessExpirationMs);
+    public String generateAccessToken(Long userId, String nickname) {
+        return buildToken(userId, nickname, accessExpirationMs);
     }
 
     public long getRefreshExpirationMs() {
         return refreshExpirationMs;
     }
 
+    public Long getUserId(String token) {
+        return Long.parseLong(parseClaims(token).getSubject());
+    }
+
     public String getNickname(String token) {
-        return parseClaims(token).getSubject();
+        return parseClaims(token).get("nickname", String.class);
     }
 
     public boolean validateToken(String token) {
@@ -47,10 +51,11 @@ public class JwtProvider {
         }
     }
 
-    private String buildToken(String nickname, long expirationMs) {
+    private String buildToken(Long userId, String nickname, long expirationMs) {
         Date now = new Date();
         return Jwts.builder()
-                .subject(nickname)
+                .subject(String.valueOf(userId))
+                .claim("nickname", nickname)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expirationMs))
                 .signWith(key)

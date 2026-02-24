@@ -154,6 +154,22 @@ body {
 }
 .btn-delete:hover { background: #e94560; color: #fff; }
 
+.unread-badge {
+    background: #e94560;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-right: 4px;
+}
+
 .btn-leave {
     width: 24px;
     height: 24px;

@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS messages_by_room (
     sender       TEXT,
     content      TEXT,
     created_at   TIMESTAMP,
+    seq          BIGINT,
     PRIMARY KEY ((room_id, bucket), message_id)
 ) WITH CLUSTERING ORDER BY (message_id DESC)
   AND compaction = {
@@ -21,3 +22,12 @@ CREATE TABLE IF NOT EXISTS messages_by_room (
     'compaction_window_unit': 'DAYS',
     'compaction_window_size': 1
   };
+
+-- 유저별 마지막 읽은 seq (안 읽은 메시지 계산용)
+CREATE TABLE IF NOT EXISTS read_positions (
+    user_id      BIGINT,
+    room_id      BIGINT,
+    last_seq     BIGINT,
+    updated_at   TIMESTAMP,
+    PRIMARY KEY (user_id, room_id)
+);

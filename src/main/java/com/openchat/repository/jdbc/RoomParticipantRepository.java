@@ -15,10 +15,10 @@ public interface RoomParticipantRepository extends CrudRepository<RoomParticipan
     @Query("SELECT * FROM room_participants WHERE room_id = :roomId")
     List<RoomParticipant> findByRoomId(@Param("roomId") Long roomId);
 
-    @Query("SELECT COUNT(*) FROM room_participants WHERE room_id = :roomId AND nickname = :nickname")
-    long countByRoomIdAndNickname(@Param("roomId") Long roomId, @Param("nickname") String nickname);
+    @Query("SELECT COUNT(*) FROM room_participants WHERE room_id = :roomId AND user_id = :userId")
+    long countByRoomIdAndUserId(@Param("roomId") Long roomId, @Param("userId") Long userId);
 
     @Modifying
-    @Query("DELETE FROM room_participants WHERE room_id = :roomId AND nickname = :nickname")
-    void deleteByRoomIdAndNickname(@Param("roomId") Long roomId, @Param("nickname") String nickname);
+    @Query("DELETE FROM room_participants WHERE room_id = :roomId AND user_id = :userId")
+    void deleteByRoomIdAndUserId(@Param("roomId") Long roomId, @Param("userId") Long userId);
 }

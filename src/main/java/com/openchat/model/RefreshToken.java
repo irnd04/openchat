@@ -14,23 +14,23 @@ public class RefreshToken implements Persistable<Long> {
     @Id
     private Long id;
     private String token;
-    private String nickname;
+    private Long userId;
     private Instant expiresAt;
 
     @Transient
     private boolean isNew = true;
 
     @PersistenceCreator
-    RefreshToken(Long id, String token, String nickname, Instant expiresAt) {
+    RefreshToken(Long id, String token, Long userId, Instant expiresAt) {
         this.id = id;
         this.token = token;
-        this.nickname = nickname;
+        this.userId = userId;
         this.expiresAt = expiresAt;
         this.isNew = false;
     }
 
-    public static RefreshToken create(long id, String token, String nickname, Instant expiresAt) {
-        RefreshToken rt = new RefreshToken(id, token, nickname, expiresAt);
+    public static RefreshToken create(long id, String token, Long userId, Instant expiresAt) {
+        RefreshToken rt = new RefreshToken(id, token, userId, expiresAt);
         rt.isNew = true;
         return rt;
     }
@@ -42,6 +42,6 @@ public class RefreshToken implements Persistable<Long> {
     public boolean isNew() { return isNew; }
 
     public String getToken() { return token; }
-    public String getNickname() { return nickname; }
+    public Long getUserId() { return userId; }
     public Instant getExpiresAt() { return expiresAt; }
 }

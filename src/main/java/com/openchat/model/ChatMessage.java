@@ -21,13 +21,17 @@ public class ChatMessage {
     @Column("created_at")
     private Instant createdAt;
 
+    @Column("seq")
+    private Long seq;
+
     public ChatMessage() {}
 
-    public ChatMessage(ChatMessageKey key, String sender, String content, Instant createdAt) {
+    public ChatMessage(ChatMessageKey key, String sender, String content, Instant createdAt, Long seq) {
         this.key = key;
         this.sender = sender;
         this.content = content;
         this.createdAt = createdAt;
+        this.seq = seq;
     }
 
     public ChatMessageKey getKey() { return key; }
@@ -38,4 +42,6 @@ public class ChatMessage {
     public void setContent(String content) { this.content = content; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+    public Long getSeq() { return seq; }
+    public void setSeq(Long seq) { this.seq = seq; }
 }

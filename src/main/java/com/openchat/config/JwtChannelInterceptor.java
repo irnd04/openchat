@@ -31,8 +31,8 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
                 if (header.startsWith("Bearer ")) {
                     String token = header.substring(7);
                     if (jwtProvider.validateToken(token)) {
-                        String nickname = jwtProvider.getNickname(token);
-                        accessor.getSessionAttributes().put("nickname", nickname);
+                        accessor.getSessionAttributes().put("userId", jwtProvider.getUserId(token));
+                        accessor.getSessionAttributes().put("nickname", jwtProvider.getNickname(token));
                     }
                 }
             }

@@ -20,25 +20,25 @@ public class ParticipantService {
         this.tsidFactory = tsidFactory;
     }
 
-    public void joinRoom(Long roomId, String nickname) {
-        if (participantRepository.countByRoomIdAndNickname(roomId, nickname) > 0) {
+    public void joinRoom(Long roomId, Long userId, String nickname) {
+        if (participantRepository.countByRoomIdAndUserId(roomId, userId) > 0) {
             return;
         }
-        RoomParticipant participant = RoomParticipant.create(tsidFactory.generate().toLong(), roomId, nickname, Instant.now());
+        RoomParticipant participant = RoomParticipant.create(tsidFactory.generate().toLong(), roomId, userId, nickname, Instant.now());
         participantRepository.save(participant);
     }
 
-    public void leaveRoom(Long roomId, String nickname) {
-        participantRepository.deleteByRoomIdAndNickname(roomId, nickname);
+    public void leaveRoom(Long roomId, Long userId) {
+        participantRepository.deleteByRoomIdAndUserId(roomId, userId);
     }
 
     public List<ParticipantResponse> getParticipants(Long roomId) {
         return participantRepository.findByRoomId(roomId).stream()
-                .map(p -> new ParticipantResponse(p.getNickname(), p.getJoinedAt()))
+                .map(p -> new ParticipantResponse(p.getUserId(), p.getNickname(), p.getJoinedAt()))
                 .toList();
     }
 
-    public boolean isParticipant(Long roomId, String nickname) {
-        return participantRepository.countByRoomIdAndNickname(roomId, nickname) > 0;
+    public boolean isParticipant(Long roomId, Long userId) {
+        return participantRepository.countByRoomIdAndUserId(roomId, userId) > 0;
     }
 }

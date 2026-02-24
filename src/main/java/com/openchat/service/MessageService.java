@@ -7,6 +7,7 @@ import com.openchat.model.ChatMessage;
 import com.openchat.model.ChatMessageKey;
 import com.openchat.repository.cassandra.MessageRepository;
 import com.datastax.oss.driver.api.core.uuid.Uuids;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -22,9 +23,11 @@ public class MessageService {
     private static final int MAX_BUCKET_SCAN = 30;
 
     private final MessageRepository messageRepository;
+    private final StringRedisTemplate redisTemplate;
 
-    public MessageService(MessageRepository messageRepository) {
+    public MessageService(MessageRepository messageRepository, StringRedisTemplate redisTemplate) {
         this.messageRepository = messageRepository;
+        this.redisTemplate = redisTemplate;
     }
 
     public static int computeBucket(Instant instant) {
@@ -36,11 +39,13 @@ public class MessageService {
         int bucket = computeBucket(now);
         UUID messageId = Uuids.timeBased();
 
+        Long seq = redisTemplate.opsForValue().increment("room:" + roomId + ":seq");
+
         ChatMessageKey key = new ChatMessageKey(roomId, bucket, messageId);
-        ChatMessage message = new ChatMessage(key, request.sender(), request.content(), now);
+        ChatMessage message = new ChatMessage(key, request.sender(), request.content(), now, seq);
         messageRepository.save(message);
 
-        return new MessageResponse(messageId, request.sender(), request.content(), now);
+        return new MessageResponse(messageId, request.sender(), request.content(), now, seq);
     }
 
     public MessagePage getMessages(long roomId, int limit, String cursor) {
@@ -74,7 +79,8 @@ public class MessageService {
                         m.getKey().getMessageId(),
                         m.getSender(),
                         m.getContent(),
-                        m.getCreatedAt()
+                        m.getCreatedAt(),
+                        m.getSeq()
                 ));
             }
         }

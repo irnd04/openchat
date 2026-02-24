@@ -6,6 +6,7 @@ export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('token') || '')
   const refreshToken = ref(localStorage.getItem('refreshToken') || '')
   const nickname = ref(localStorage.getItem('nickname') || '')
+  const userId = ref(localStorage.getItem('userId') || '')
 
   const isAuthenticated = computed(() => !!token.value)
 
@@ -13,18 +14,22 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = data.token
     refreshToken.value = data.refreshToken
     nickname.value = data.nickname
+    userId.value = data.userId
     localStorage.setItem('token', data.token)
     localStorage.setItem('refreshToken', data.refreshToken)
     localStorage.setItem('nickname', data.nickname)
+    localStorage.setItem('userId', data.userId)
   }
 
   function clear() {
     token.value = ''
     refreshToken.value = ''
     nickname.value = ''
+    userId.value = ''
     localStorage.removeItem('token')
     localStorage.removeItem('refreshToken')
     localStorage.removeItem('nickname')
+    localStorage.removeItem('userId')
   }
 
   async function login(nick, password) {
@@ -50,5 +55,5 @@ export const useAuthStore = defineStore('auth', () => {
     clear()
   }
 
-  return { token, refreshToken, nickname, isAuthenticated, login, signup, refresh, logout, save, clear }
+  return { token, refreshToken, nickname, userId, isAuthenticated, login, signup, refresh, logout, save, clear }
 })

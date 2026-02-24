@@ -1,3 +1,9 @@
 package com.openchat.dto;
 
-public record AuthResponse(String token, String refreshToken, String nickname) {}
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+public record AuthResponse(
+        String token,
+        String refreshToken,
+        @JsonFormat(shape = JsonFormat.Shape.STRING) Long userId,
+        String nickname) {}

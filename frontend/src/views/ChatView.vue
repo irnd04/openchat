@@ -69,9 +69,7 @@ onMounted(async () => {
   const { data: parts } = await api.get(`/rooms/${props.roomId}/participants`)
   participants.value = parts
 
-  // STOMP 연결 + 구독
-  await stomp.connect(auth.token)
-
+  // STOMP 구독 (App.vue에서 이미 연결됨)
   msgSub = stomp.subscribe(`/topic/room.${props.roomId}`, data => {
     if (data.type === 'JOIN') {
       messages.value.push({ system: true, text: `${data.nickname}님이 입장했습니다.` })

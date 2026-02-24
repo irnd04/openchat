@@ -42,6 +42,7 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
+        request.setAttribute("userId", jwtProvider.getUserId(token));
         request.setAttribute("nickname", jwtProvider.getNickname(token));
         chain.doFilter(request, response);
     }
