@@ -9,9 +9,10 @@ import org.springframework.data.relational.core.mapping.Table;
 import java.time.Instant;
 
 @Table("users")
-public class User implements Persistable<String> {
+public class User implements Persistable<Long> {
 
     @Id
+    private Long id;
     private String nickname;
     private String password;
     private Instant createdAt;
@@ -20,26 +21,22 @@ public class User implements Persistable<String> {
     private boolean isNew = true;
 
     @PersistenceCreator
-    User(String nickname, String password, Instant createdAt) {
+    User(Long id, String nickname, String password, Instant createdAt) {
+        this.id = id;
         this.nickname = nickname;
         this.password = password;
         this.createdAt = createdAt;
         this.isNew = false;
     }
 
-    public User(String nickname, String password, Instant createdAt, boolean isNew) {
-        this.nickname = nickname;
-        this.password = password;
-        this.createdAt = createdAt;
-        this.isNew = isNew;
-    }
-
-    public static User create(String nickname, String password, Instant createdAt) {
-        return new User(nickname, password, createdAt, true);
+    public static User create(long id, String nickname, String password, Instant createdAt) {
+        User u = new User(id, nickname, password, createdAt);
+        u.isNew = true;
+        return u;
     }
 
     @Override
-    public String getId() { return nickname; }
+    public Long getId() { return id; }
 
     @Override
     public boolean isNew() { return isNew; }

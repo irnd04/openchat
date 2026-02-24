@@ -6,10 +6,9 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.UUID;
 
 @Repository
-public interface RoomRepository extends CrudRepository<Room, UUID> {
+public interface RoomRepository extends CrudRepository<Room, Long> {
 
     @Query("SELECT * FROM rooms ORDER BY created_at DESC")
     List<Room> findAllByOrderByCreatedAtDesc();

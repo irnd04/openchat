@@ -15,7 +15,6 @@ import org.springframework.stereotype.Controller;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @Controller
 public class ChatController {
@@ -45,14 +44,14 @@ public class ChatController {
     public MessageResponse sendMessage(@DestinationVariable String roomId,
                                        SendMessageRequest request,
                                        SimpMessageHeaderAccessor accessor) {
-        UUID id = UUID.fromString(roomId);
+        long id = Long.parseLong(roomId);
         String nickname = getNickname(accessor);
         return messageService.saveMessage(id, new SendMessageRequest(nickname, request.content()));
     }
 
     @MessageMapping("/chat.join/{roomId}")
     public void joinRoom(@DestinationVariable String roomId, SimpMessageHeaderAccessor accessor) {
-        UUID id = UUID.fromString(roomId);
+        long id = Long.parseLong(roomId);
         String nickname = getNickname(accessor);
         participantService.joinRoom(id, nickname);
 
@@ -67,7 +66,7 @@ public class ChatController {
 
     @MessageMapping("/chat.leave/{roomId}")
     public void leaveRoom(@DestinationVariable String roomId, SimpMessageHeaderAccessor accessor) {
-        UUID id = UUID.fromString(roomId);
+        long id = Long.parseLong(roomId);
         String nickname = getNickname(accessor);
         participantService.leaveRoom(id, nickname);
 

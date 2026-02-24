@@ -9,9 +9,10 @@ import org.springframework.data.relational.core.mapping.Table;
 import java.time.Instant;
 
 @Table("refresh_tokens")
-public class RefreshToken implements Persistable<String> {
+public class RefreshToken implements Persistable<Long> {
 
     @Id
+    private Long id;
     private String token;
     private String nickname;
     private Instant expiresAt;
@@ -20,26 +21,22 @@ public class RefreshToken implements Persistable<String> {
     private boolean isNew = true;
 
     @PersistenceCreator
-    RefreshToken(String token, String nickname, Instant expiresAt) {
+    RefreshToken(Long id, String token, String nickname, Instant expiresAt) {
+        this.id = id;
         this.token = token;
         this.nickname = nickname;
         this.expiresAt = expiresAt;
         this.isNew = false;
     }
 
-    public RefreshToken(String token, String nickname, Instant expiresAt, boolean isNew) {
-        this.token = token;
-        this.nickname = nickname;
-        this.expiresAt = expiresAt;
-        this.isNew = isNew;
-    }
-
-    public static RefreshToken create(String token, String nickname, Instant expiresAt) {
-        return new RefreshToken(token, nickname, expiresAt, true);
+    public static RefreshToken create(long id, String token, String nickname, Instant expiresAt) {
+        RefreshToken rt = new RefreshToken(id, token, nickname, expiresAt);
+        rt.isNew = true;
+        return rt;
     }
 
     @Override
-    public String getId() { return token; }
+    public Long getId() { return id; }
 
     @Override
     public boolean isNew() { return isNew; }

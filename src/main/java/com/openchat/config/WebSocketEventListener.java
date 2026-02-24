@@ -12,7 +12,6 @@ import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
@@ -30,7 +29,7 @@ public class WebSocketEventListener {
         this.messagingTemplate = messagingTemplate;
     }
 
-    public void registerSession(String sessionId, String nickname, UUID roomId) {
+    public void registerSession(String sessionId, String nickname, long roomId) {
         sessionMap.put(sessionId, new SessionInfo(nickname, roomId));
     }
 
@@ -57,5 +56,5 @@ public class WebSocketEventListener {
         }
     }
 
-    private record SessionInfo(String nickname, UUID roomId) {}
+    private record SessionInfo(String nickname, long roomId) {}
 }

@@ -8,7 +8,7 @@ USE openchat;
 
 -- 채팅 메시지 (시간 버킷 파티셔닝)
 CREATE TABLE IF NOT EXISTS messages_by_room (
-    room_id      UUID,
+    room_id      BIGINT,
     bucket       INT,
     message_id   TIMEUUID,
     sender       TEXT,

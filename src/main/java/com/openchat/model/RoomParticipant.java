@@ -1,30 +1,47 @@
 package com.openchat.model;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.PersistenceCreator;
+import org.springframework.data.annotation.Transient;
+import org.springframework.data.domain.Persistable;
 import org.springframework.data.relational.core.mapping.Table;
 
 import java.time.Instant;
-import java.util.UUID;
 
 @Table("room_participants")
-public class RoomParticipant {
+public class RoomParticipant implements Persistable<Long> {
 
     @Id
     private Long id;
-    private UUID roomId;
+    private Long roomId;
     private String nickname;
     private Instant joinedAt;
 
-    public RoomParticipant() {}
+    @Transient
+    private boolean isNew = true;
 
-    public RoomParticipant(UUID roomId, String nickname, Instant joinedAt) {
+    @PersistenceCreator
+    RoomParticipant(Long id, Long roomId, String nickname, Instant joinedAt) {
+        this.id = id;
         this.roomId = roomId;
         this.nickname = nickname;
         this.joinedAt = joinedAt;
+        this.isNew = false;
     }
 
+    public static RoomParticipant create(long id, Long roomId, String nickname, Instant joinedAt) {
+        RoomParticipant p = new RoomParticipant(id, roomId, nickname, joinedAt);
+        p.isNew = true;
+        return p;
+    }
+
+    @Override
     public Long getId() { return id; }
-    public UUID getRoomId() { return roomId; }
+
+    @Override
+    public boolean isNew() { return isNew; }
+
+    public Long getRoomId() { return roomId; }
     public String getNickname() { return nickname; }
     public Instant getJoinedAt() { return joinedAt; }
 }

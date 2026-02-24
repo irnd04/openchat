@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/rooms")
@@ -40,21 +39,21 @@ public class RoomController {
     }
 
     @PostMapping("/{roomId}/join")
-    public ResponseEntity<Void> joinRoom(@PathVariable UUID roomId, HttpServletRequest httpRequest) {
+    public ResponseEntity<Void> joinRoom(@PathVariable Long roomId, HttpServletRequest httpRequest) {
         String nickname = (String) httpRequest.getAttribute("nickname");
         participantService.joinRoom(roomId, nickname);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{roomId}/leave")
-    public ResponseEntity<Void> leaveRoom(@PathVariable UUID roomId, HttpServletRequest httpRequest) {
+    public ResponseEntity<Void> leaveRoom(@PathVariable Long roomId, HttpServletRequest httpRequest) {
         String nickname = (String) httpRequest.getAttribute("nickname");
         participantService.leaveRoom(roomId, nickname);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{roomId}")
-    public ResponseEntity<?> deleteRoom(@PathVariable UUID roomId, HttpServletRequest httpRequest) {
+    public ResponseEntity<?> deleteRoom(@PathVariable Long roomId, HttpServletRequest httpRequest) {
         String nickname = (String) httpRequest.getAttribute("nickname");
         var room = roomService.getRoom(roomId);
         if (room.isEmpty()) {
@@ -69,13 +68,13 @@ public class RoomController {
     }
 
     @GetMapping("/{roomId}/participants")
-    public ResponseEntity<List<ParticipantResponse>> getParticipants(@PathVariable UUID roomId) {
+    public ResponseEntity<List<ParticipantResponse>> getParticipants(@PathVariable Long roomId) {
         return ResponseEntity.ok(participantService.getParticipants(roomId));
     }
 
     @GetMapping("/{roomId}/messages")
     public ResponseEntity<MessagePage> getMessages(
-            @PathVariable UUID roomId,
+            @PathVariable Long roomId,
             @RequestParam(defaultValue = "50") int limit,
             @RequestParam(required = false) String before) {
         return ResponseEntity.ok(messageService.getMessages(roomId, limit, before));

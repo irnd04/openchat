@@ -31,7 +31,7 @@ public class MessageService {
         return (int) LocalDate.ofInstant(instant, ZoneOffset.UTC).toEpochDay();
     }
 
-    public MessageResponse saveMessage(UUID roomId, SendMessageRequest request) {
+    public MessageResponse saveMessage(long roomId, SendMessageRequest request) {
         Instant now = Instant.now();
         int bucket = computeBucket(now);
         UUID messageId = Uuids.timeBased();
@@ -43,7 +43,7 @@ public class MessageService {
         return new MessageResponse(messageId, request.sender(), request.content(), now);
     }
 
-    public MessagePage getMessages(UUID roomId, int limit, String cursor) {
+    public MessagePage getMessages(long roomId, int limit, String cursor) {
         int startBucket;
         UUID beforeMessageId;
 

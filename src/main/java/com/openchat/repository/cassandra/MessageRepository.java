@@ -13,8 +13,8 @@ import java.util.UUID;
 public interface MessageRepository extends CassandraRepository<ChatMessage, ChatMessageKey> {
 
     @Query("SELECT * FROM messages_by_room WHERE room_id = ?0 AND bucket = ?1 LIMIT ?2")
-    List<ChatMessage> findByRoomIdAndBucket(UUID roomId, int bucket, int limit);
+    List<ChatMessage> findByRoomIdAndBucket(long roomId, int bucket, int limit);
 
     @Query("SELECT * FROM messages_by_room WHERE room_id = ?0 AND bucket = ?1 AND message_id < ?2 LIMIT ?3")
-    List<ChatMessage> findByRoomIdAndBucketBefore(UUID roomId, int bucket, UUID beforeMessageId, int limit);
+    List<ChatMessage> findByRoomIdAndBucketBefore(long roomId, int bucket, UUID beforeMessageId, int limit);
 }
