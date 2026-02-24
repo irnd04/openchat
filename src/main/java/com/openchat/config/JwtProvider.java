@@ -15,22 +15,23 @@ import java.util.Date;
 public class JwtProvider {
 
     private final SecretKey key;
-    private final long expirationMs;
+    private final long accessExpirationMs;
+    private final long refreshExpirationMs;
 
     public JwtProvider(@Value("${jwt.secret}") String secret,
-                       @Value("${jwt.expiration-ms}") long expirationMs) {
+                       @Value("${jwt.access-expiration-ms}") long accessExpirationMs,
+                       @Value("${jwt.refresh-expiration-ms}") long refreshExpirationMs) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-        this.expirationMs = expirationMs;
+        this.accessExpirationMs = accessExpirationMs;
+        this.refreshExpirationMs = refreshExpirationMs;
     }
 
-    public String generateToken(String nickname) {
-        Date now = new Date();
-        return Jwts.builder()
-                .subject(nickname)
-                .issuedAt(now)
-                .expiration(new Date(now.getTime() + expirationMs))
-                .signWith(key)
-                .compact();
+    public String generateAccessToken(String nickname) {
+        return buildToken(nickname, accessExpirationMs);
+    }
+
+    public long getRefreshExpirationMs() {
+        return refreshExpirationMs;
     }
 
     public String getNickname(String token) {
@@ -44,6 +45,16 @@ public class JwtProvider {
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
+    }
+
+    private String buildToken(String nickname, long expirationMs) {
+        Date now = new Date();
+        return Jwts.builder()
+                .subject(nickname)
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + expirationMs))
+                .signWith(key)
+                .compact();
     }
 
     private Claims parseClaims(String token) {

@@ -11,7 +11,7 @@ import org.springframework.data.cassandra.repository.config.EnableCassandraRepos
 import java.util.List;
 
 @Configuration
-@EnableCassandraRepositories(basePackages = "com.openchat.repository")
+@EnableCassandraRepositories(basePackages = "com.openchat.repository.cassandra")
 public class CassandraConfig extends AbstractCassandraConfiguration {
 
     @Value("${spring.cassandra.keyspace-name}")

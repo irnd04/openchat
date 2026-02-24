@@ -64,7 +64,7 @@ public class RoomController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "방 생성자만 삭제할 수 있습니다."));
         }
-        roomService.deleteRoom(roomId, room.get());
+        roomService.deleteRoom(roomId);
         return ResponseEntity.ok().build();
     }
 

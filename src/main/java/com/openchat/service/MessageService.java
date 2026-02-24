@@ -4,11 +4,13 @@ import com.openchat.dto.MessageResponse;
 import com.openchat.dto.SendMessageRequest;
 import com.openchat.model.ChatMessage;
 import com.openchat.model.ChatMessageKey;
-import com.openchat.repository.MessageRepository;
+import com.openchat.repository.cassandra.MessageRepository;
 import com.datastax.oss.driver.api.core.uuid.Uuids;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -22,9 +24,13 @@ public class MessageService {
         this.messageRepository = messageRepository;
     }
 
+    public static int computeBucket(Instant instant) {
+        return (int) LocalDate.ofInstant(instant, ZoneOffset.UTC).toEpochDay();
+    }
+
     public MessageResponse saveMessage(UUID roomId, SendMessageRequest request) {
         Instant now = Instant.now();
-        int bucket = RoomService.computeBucket(now);
+        int bucket = computeBucket(now);
         UUID messageId = Uuids.timeBased();
 
         ChatMessageKey key = new ChatMessageKey(roomId, bucket, messageId);
@@ -35,10 +41,9 @@ public class MessageService {
     }
 
     public List<MessageResponse> getMessages(UUID roomId, int limit) {
-        int todayBucket = RoomService.computeBucket(Instant.now());
+        int todayBucket = computeBucket(Instant.now());
         List<MessageResponse> messages = new ArrayList<>();
 
-        // 여러 버킷에서 메시지 수집 (최근 7일)
         for (int i = 0; i <= 7 && messages.size() < limit; i++) {
             int bucket = todayBucket - i;
             int remaining = limit - messages.size();

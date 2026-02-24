@@ -1,4 +1,4 @@
-package com.openchat.repository;
+package com.openchat.repository.cassandra;
 
 import com.openchat.model.ChatMessage;
 import com.openchat.model.ChatMessageKey;

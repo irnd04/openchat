@@ -1,29 +1,30 @@
 package com.openchat.model;
 
-import org.springframework.data.cassandra.core.mapping.Column;
-import org.springframework.data.cassandra.core.mapping.PrimaryKey;
-import org.springframework.data.cassandra.core.mapping.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Table;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Table("room_participants")
 public class RoomParticipant {
 
-    @PrimaryKey
-    private RoomParticipantKey key;
-
-    @Column("joined_at")
+    @Id
+    private Long id;
+    private UUID roomId;
+    private String nickname;
     private Instant joinedAt;
 
     public RoomParticipant() {}
 
-    public RoomParticipant(RoomParticipantKey key, Instant joinedAt) {
-        this.key = key;
+    public RoomParticipant(UUID roomId, String nickname, Instant joinedAt) {
+        this.roomId = roomId;
+        this.nickname = nickname;
         this.joinedAt = joinedAt;
     }
 
-    public RoomParticipantKey getKey() { return key; }
-    public void setKey(RoomParticipantKey key) { this.key = key; }
+    public Long getId() { return id; }
+    public UUID getRoomId() { return roomId; }
+    public String getNickname() { return nickname; }
     public Instant getJoinedAt() { return joinedAt; }
-    public void setJoinedAt(Instant joinedAt) { this.joinedAt = joinedAt; }
 }

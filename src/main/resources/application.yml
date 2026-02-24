@@ -1,6 +1,14 @@
 spring:
   application:
     name: openchat
+  datasource:
+    url: jdbc:mysql://localhost:3306/openchat
+    username: root
+    password: openchat
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: always
   cassandra:
     keyspace-name: openchat
     contact-points: localhost
@@ -15,4 +23,5 @@ server:
 
 jwt:
   secret: openchat-jwt-secret-key-must-be-at-least-256-bits-long-for-hs256
-  expiration-ms: 86400000
+  access-expiration-ms: 1800000
+  refresh-expiration-ms: 604800000

@@ -71,7 +71,7 @@
                     showError(data.error);
                     return;
                 }
-                Auth.save(data.token, data.nickname);
+                Auth.save(data.token, data.refreshToken, data.nickname);
                 window.location.href = '/lobby';
             } catch (err) {
                 showError('서버 연결에 실패했습니다.');
@@ -103,7 +103,7 @@
                     body: JSON.stringify({ nickname, password })
                 });
                 const loginData = await loginRes.json();
-                Auth.save(loginData.token, loginData.nickname);
+                Auth.save(loginData.token, loginData.refreshToken, loginData.nickname);
                 window.location.href = '/lobby';
             } catch (err) {
                 showError('서버 연결에 실패했습니다.');

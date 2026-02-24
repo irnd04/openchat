@@ -1,4 +1,22 @@
 services:
+  mysql:
+    image: mysql:8.4
+    container_name: openchat-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: openchat
+      MYSQL_DATABASE: openchat
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - openchat-net
+
   cassandra-1:
     image: cassandra:5.0
     container_name: openchat-cassandra-1
@@ -19,7 +37,7 @@ services:
       timeout: 10s
       retries: 10
     networks:
-      - cassandra-net
+      - openchat-net
 
   cassandra-2:
     image: cassandra:5.0
@@ -42,7 +60,7 @@ services:
       timeout: 10s
       retries: 10
     networks:
-      - cassandra-net
+      - openchat-net
 
   cassandra-3:
     image: cassandra:5.0
@@ -65,13 +83,14 @@ services:
       timeout: 10s
       retries: 10
     networks:
-      - cassandra-net
+      - openchat-net
 
 volumes:
+  mysql-data:
   cassandra-1-data:
   cassandra-2-data:
   cassandra-3-data:
 
 networks:
-  cassandra-net:
+  openchat-net:
     driver: bridge
