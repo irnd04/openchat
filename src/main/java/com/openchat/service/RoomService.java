@@ -61,6 +61,10 @@ public class RoomService {
 
     @Transactional
     public void deleteRoom(Long roomId) {
+        List<Long> userIds = participantService.getParticipants(roomId).stream()
+                .map(p -> p.userId())
+                .toList();
+        readPositionService.deleteForRoom(roomId, userIds);
         roomRepository.deleteById(roomId);
     }
 }

@@ -27,6 +27,13 @@ public class ReadPositionService {
         readPositionRepository.save(position);
     }
 
+    public void deleteForRoom(long roomId, List<Long> userIds) {
+        for (long userId : userIds) {
+            readPositionRepository.deleteByUserIdAndRoomId(userId, roomId);
+        }
+        redisTemplate.delete("room:" + roomId + ":seq");
+    }
+
     public Map<Long, Long> getUnreadCounts(long userId, List<Long> roomIds) {
         if (roomIds.isEmpty()) {
             return Collections.emptyMap();

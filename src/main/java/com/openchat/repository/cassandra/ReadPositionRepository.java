@@ -16,4 +16,7 @@ public interface ReadPositionRepository extends CassandraRepository<ReadPosition
 
     @Query("SELECT * FROM read_positions WHERE user_id = ?0 AND room_id = ?1")
     Optional<ReadPosition> findByUserIdAndRoomId(long userId, long roomId);
+
+    @Query("DELETE FROM read_positions WHERE user_id = ?0 AND room_id = ?1")
+    void deleteByUserIdAndRoomId(long userId, long roomId);
 }
