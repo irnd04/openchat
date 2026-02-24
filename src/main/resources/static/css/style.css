@@ -8,92 +8,27 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background: #1a1a2e;
     color: #eee;
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;
 }
 
-.page {
-    display: none;
-    height: 100vh;
-}
-
-.page.active {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-/* 닉네임 페이지 */
-.center-box {
-    text-align: center;
-    background: #16213e;
-    padding: 48px;
-    border-radius: 16px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-}
-
-.center-box h1 {
-    font-size: 2.5rem;
-    margin-bottom: 8px;
-    color: #e94560;
-}
-
-.center-box p {
-    margin-bottom: 24px;
-    color: #999;
-}
-
-.center-box input {
-    display: block;
-    width: 280px;
-    padding: 12px 16px;
-    margin: 0 auto 16px;
-    border: 2px solid #333;
-    border-radius: 8px;
-    background: #0f3460;
-    color: #eee;
-    font-size: 1rem;
-    outline: none;
-    transition: border-color 0.2s;
-}
-
-.center-box input:focus {
-    border-color: #e94560;
-}
-
-.center-box button, .create-room button, #send-btn {
-    padding: 12px 32px;
-    border: none;
-    border-radius: 8px;
-    background: #e94560;
-    color: #fff;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.center-box button:hover, .create-room button:hover, #send-btn:hover {
-    background: #c73652;
-}
-
-/* 로비 페이지 */
-#lobby-page.active {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 40px 20px;
-}
-
-.lobby-container {
-    width: 100%;
-    max-width: 600px;
-}
-
-.lobby-header {
+/* 공통 헤더 */
+.app-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    padding: 12px 24px;
+    background: #16213e;
+    border-bottom: 1px solid #333;
+}
+
+.app-header h2 {
+    color: #e94560;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .nickname-badge {
@@ -101,6 +36,122 @@ body {
     padding: 6px 14px;
     border-radius: 20px;
     font-size: 0.9rem;
+}
+
+.btn-logout {
+    padding: 6px 16px;
+    border: 1px solid #555;
+    border-radius: 6px;
+    background: transparent;
+    color: #ccc;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.btn-logout:hover {
+    background: #333;
+}
+
+/* 로그인 페이지 */
+.auth-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.auth-box {
+    text-align: center;
+    background: #16213e;
+    padding: 48px;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    width: 360px;
+}
+
+.auth-box h1 {
+    font-size: 2.5rem;
+    margin-bottom: 24px;
+    color: #e94560;
+}
+
+.tab-bar {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #333;
+}
+
+.tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: #0f3460;
+    color: #888;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+}
+
+.tab.active {
+    background: #e94560;
+    color: #fff;
+}
+
+.auth-form {
+    display: none;
+}
+
+.auth-form.active {
+    display: block;
+}
+
+.auth-form input {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border: 2px solid #333;
+    border-radius: 8px;
+    background: #0f3460;
+    color: #eee;
+    font-size: 1rem;
+    outline: none;
+}
+
+.auth-form input:focus {
+    border-color: #e94560;
+}
+
+.auth-form button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #e94560;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.auth-form button:hover {
+    background: #c73652;
+}
+
+.error-msg {
+    margin-top: 16px;
+    color: #ff6b6b;
+    font-size: 0.9rem;
+    min-height: 1.2em;
+}
+
+/* 로비 */
+.lobby-container {
+    max-width: 600px;
+    margin: 24px auto;
+    padding: 0 20px;
 }
 
 .create-room {
@@ -124,12 +175,24 @@ body {
     border-color: #e94560;
 }
 
+.create-room button, #send-btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #e94560;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.create-room button:hover, #send-btn:hover {
+    background: #c73652;
+}
+
 .room-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: calc(100vh - 220px);
-    overflow-y: auto;
 }
 
 .room-item {
@@ -139,30 +202,46 @@ body {
     padding: 16px 20px;
     background: #16213e;
     border-radius: 10px;
-    cursor: pointer;
     transition: background 0.2s;
+}
+
+.room-info {
+    flex: 1;
+    cursor: pointer;
 }
 
 .room-item:hover {
     background: #1a2a50;
 }
 
-.room-item .room-name {
+.room-name {
     font-size: 1.1rem;
     font-weight: 500;
 }
 
-.room-item .room-meta {
+.room-meta {
     font-size: 0.8rem;
     color: #888;
+    margin-top: 4px;
 }
 
-/* 채팅 페이지 */
-#chat-page.active {
-    display: flex;
-    flex-direction: column;
+.btn-delete {
+    padding: 6px 14px;
+    border: 1px solid #e94560;
+    border-radius: 6px;
+    background: transparent;
+    color: #e94560;
+    cursor: pointer;
+    font-size: 0.85rem;
+    margin-left: 12px;
 }
 
+.btn-delete:hover {
+    background: #e94560;
+    color: #fff;
+}
+
+/* 채팅 */
 .chat-container {
     display: flex;
     flex-direction: column;
@@ -314,7 +393,6 @@ body {
     border-color: #e94560;
 }
 
-/* 스크롤바 스타일 */
 ::-webkit-scrollbar {
     width: 6px;
 }

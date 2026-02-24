@@ -44,6 +44,14 @@ CREATE TABLE IF NOT EXISTS room_participants (
     PRIMARY KEY ((room_id), nickname)
 );
 
+-- 사용자
+CREATE TABLE IF NOT EXISTS users (
+    nickname     TEXT,
+    password     TEXT,
+    created_at   TIMESTAMP,
+    PRIMARY KEY ((nickname))
+);
+
 -- 사용자별 참여 채팅방
 CREATE TABLE IF NOT EXISTS user_rooms (
     nickname     TEXT,

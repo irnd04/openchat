@@ -4,10 +4,13 @@ import com.openchat.dto.*;
 import com.openchat.service.MessageService;
 import com.openchat.service.ParticipantService;
 import com.openchat.service.RoomService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -25,8 +28,9 @@ public class RoomController {
     }
 
     @PostMapping
-    public ResponseEntity<RoomResponse> createRoom(@RequestBody CreateRoomRequest request) {
-        RoomResponse room = roomService.createRoom(request);
+    public ResponseEntity<RoomResponse> createRoom(@RequestBody CreateRoomRequest request, HttpServletRequest httpRequest) {
+        String nickname = (String) httpRequest.getAttribute("nickname");
+        RoomResponse room = roomService.createRoom(new CreateRoomRequest(request.roomName(), nickname));
         return ResponseEntity.ok(room);
     }
 
@@ -36,14 +40,31 @@ public class RoomController {
     }
 
     @PostMapping("/{roomId}/join")
-    public ResponseEntity<Void> joinRoom(@PathVariable UUID roomId, @RequestBody JoinRoomRequest request) {
-        participantService.joinRoom(roomId, request.nickname());
+    public ResponseEntity<Void> joinRoom(@PathVariable UUID roomId, HttpServletRequest httpRequest) {
+        String nickname = (String) httpRequest.getAttribute("nickname");
+        participantService.joinRoom(roomId, nickname);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{roomId}/leave")
-    public ResponseEntity<Void> leaveRoom(@PathVariable UUID roomId, @RequestParam String nickname) {
+    public ResponseEntity<Void> leaveRoom(@PathVariable UUID roomId, HttpServletRequest httpRequest) {
+        String nickname = (String) httpRequest.getAttribute("nickname");
         participantService.leaveRoom(roomId, nickname);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{roomId}")
+    public ResponseEntity<?> deleteRoom(@PathVariable UUID roomId, HttpServletRequest httpRequest) {
+        String nickname = (String) httpRequest.getAttribute("nickname");
+        var room = roomService.getRoom(roomId);
+        if (room.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        if (!room.get().createdBy().equals(nickname)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "방 생성자만 삭제할 수 있습니다."));
+        }
+        roomService.deleteRoom(roomId, room.get());
         return ResponseEntity.ok().build();
     }
 

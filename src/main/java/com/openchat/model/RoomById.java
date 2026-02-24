@@ -1,8 +1,7 @@
 package com.openchat.model;
 
-import org.springframework.data.cassandra.core.cql.PrimaryKeyType;
 import org.springframework.data.cassandra.core.mapping.Column;
-import org.springframework.data.cassandra.core.mapping.PrimaryKeyColumn;
+import org.springframework.data.cassandra.core.mapping.PrimaryKey;
 import org.springframework.data.cassandra.core.mapping.Table;
 
 import java.time.Instant;
@@ -11,7 +10,7 @@ import java.util.UUID;
 @Table("rooms_by_id")
 public class RoomById {
 
-    @PrimaryKeyColumn(name = "room_id", ordinal = 0, type = PrimaryKeyType.PARTITIONED)
+    @PrimaryKey("room_id")
     private UUID roomId;
 
     @Column("room_name")

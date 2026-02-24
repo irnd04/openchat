@@ -35,53 +35,47 @@ public class ChatController {
         this.eventListener = eventListener;
     }
 
+    private String getNickname(SimpMessageHeaderAccessor accessor) {
+        Map<String, Object> attrs = accessor.getSessionAttributes();
+        return attrs != null ? (String) attrs.get("nickname") : null;
+    }
+
     @MessageMapping("/chat.sendMessage/{roomId}")
     @SendTo("/topic/room.{roomId}")
-    public MessageResponse sendMessage(@DestinationVariable String roomId, SendMessageRequest request) {
+    public MessageResponse sendMessage(@DestinationVariable String roomId,
+                                       SendMessageRequest request,
+                                       SimpMessageHeaderAccessor accessor) {
         UUID id = UUID.fromString(roomId);
-        return messageService.saveMessage(id, request);
+        String nickname = getNickname(accessor);
+        return messageService.saveMessage(id, new SendMessageRequest(nickname, request.content()));
     }
 
     @MessageMapping("/chat.join/{roomId}")
-    public void joinRoom(@DestinationVariable String roomId, Map<String, String> payload,
-                         SimpMessageHeaderAccessor headerAccessor) {
+    public void joinRoom(@DestinationVariable String roomId, SimpMessageHeaderAccessor accessor) {
         UUID id = UUID.fromString(roomId);
-        String nickname = payload.get("nickname");
+        String nickname = getNickname(accessor);
         participantService.joinRoom(id, nickname);
 
-        // 세션 등록 (연결 끊김 감지용)
-        eventListener.registerSession(headerAccessor.getSessionId(), nickname, id);
+        eventListener.registerSession(accessor.getSessionId(), nickname, id);
 
-        // 입장 알림 메시지 브로드캐스트
-        Map<String, Object> notification = Map.of(
-                "type", "JOIN",
-                "nickname", nickname
-        );
+        Map<String, Object> notification = Map.of("type", "JOIN", "nickname", nickname);
         messagingTemplate.convertAndSend("/topic/room." + roomId, notification);
 
-        // 참여자 목록 갱신
         List<ParticipantResponse> participants = participantService.getParticipants(id);
         messagingTemplate.convertAndSend("/topic/room." + roomId + ".participants", participants);
     }
 
     @MessageMapping("/chat.leave/{roomId}")
-    public void leaveRoom(@DestinationVariable String roomId, Map<String, String> payload,
-                          SimpMessageHeaderAccessor headerAccessor) {
+    public void leaveRoom(@DestinationVariable String roomId, SimpMessageHeaderAccessor accessor) {
         UUID id = UUID.fromString(roomId);
-        String nickname = payload.get("nickname");
+        String nickname = getNickname(accessor);
         participantService.leaveRoom(id, nickname);
 
-        // 세션 해제
-        eventListener.unregisterSession(headerAccessor.getSessionId());
+        eventListener.unregisterSession(accessor.getSessionId());
 
-        // 퇴장 알림 메시지 브로드캐스트
-        Map<String, Object> notification = Map.of(
-                "type", "LEAVE",
-                "nickname", nickname
-        );
+        Map<String, Object> notification = Map.of("type", "LEAVE", "nickname", nickname);
         messagingTemplate.convertAndSend("/topic/room." + roomId, notification);
 
-        // 참여자 목록 갱신
         List<ParticipantResponse> participants = participantService.getParticipants(id);
         messagingTemplate.convertAndSend("/topic/room." + roomId + ".participants", participants);
     }

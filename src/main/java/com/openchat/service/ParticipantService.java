@@ -68,4 +68,21 @@ public class ParticipantService {
         RoomParticipantKey key = new RoomParticipantKey(roomId, nickname);
         return participantRepository.findById(key).isPresent();
     }
+
+    public void removeAllParticipants(UUID roomId) {
+        List<RoomParticipant> participants = participantRepository.findByRoomId(roomId);
+        for (RoomParticipant p : participants) {
+            String nickname = p.getKey().getNickname();
+            // user_rooms 정리
+            List<UserRoom> userRooms = userRoomRepository.findByNickname(nickname);
+            for (UserRoom ur : userRooms) {
+                if (ur.getRoomId().equals(roomId)) {
+                    userRoomRepository.deleteByNicknameAndJoinedAtAndRoomId(nickname, ur.getJoinedAt(), roomId);
+                    break;
+                }
+            }
+        }
+        // room_participants 전체 삭제
+        participantRepository.deleteAll(participants);
+    }
 }
