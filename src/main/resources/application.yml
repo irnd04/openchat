@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: openchat
+  cassandra:
+    keyspace-name: openchat
+    contact-points: localhost
+    port: 9042
+    local-datacenter: datacenter1
+    schema-action: create-if-not-exists
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080

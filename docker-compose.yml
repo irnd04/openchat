@@ -1,0 +1,77 @@
+services:
+  cassandra-1:
+    image: cassandra:5.0
+    container_name: openchat-cassandra-1
+    ports:
+      - "9042:9042"
+    environment:
+      CASSANDRA_SEEDS: cassandra-1
+      CASSANDRA_CLUSTER_NAME: openchat-cluster
+      CASSANDRA_DC: datacenter1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      HEAP_NEWSIZE: 128M
+      MAX_HEAP_SIZE: 512M
+    volumes:
+      - cassandra-1-data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    networks:
+      - cassandra-net
+
+  cassandra-2:
+    image: cassandra:5.0
+    container_name: openchat-cassandra-2
+    environment:
+      CASSANDRA_SEEDS: cassandra-1
+      CASSANDRA_CLUSTER_NAME: openchat-cluster
+      CASSANDRA_DC: datacenter1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      HEAP_NEWSIZE: 128M
+      MAX_HEAP_SIZE: 512M
+    volumes:
+      - cassandra-2-data:/var/lib/cassandra
+    depends_on:
+      cassandra-1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    networks:
+      - cassandra-net
+
+  cassandra-3:
+    image: cassandra:5.0
+    container_name: openchat-cassandra-3
+    environment:
+      CASSANDRA_SEEDS: cassandra-1
+      CASSANDRA_CLUSTER_NAME: openchat-cluster
+      CASSANDRA_DC: datacenter1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      HEAP_NEWSIZE: 128M
+      MAX_HEAP_SIZE: 512M
+    volumes:
+      - cassandra-3-data:/var/lib/cassandra
+    depends_on:
+      cassandra-2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    networks:
+      - cassandra-net
+
+volumes:
+  cassandra-1-data:
+  cassandra-2-data:
+  cassandra-3-data:
+
+networks:
+  cassandra-net:
+    driver: bridge
