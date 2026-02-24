@@ -110,7 +110,7 @@ function subscribeAllRooms() {
 function subscribeRoom(roomId) {
   if (roomSubscriptions[roomId]) return
   const sub = stomp.subscribe(`/topic/room.${roomId}`, data => {
-    if (data.type === 'JOIN' || data.type === 'LEAVE' || data.type === 'ROOM_DELETED') return
+    if (data.type === 'JOIN' || data.type === 'LEAVE' || data.type === 'ROOM_DELETED' || data.type === 'READ') return
     if (selectedRoomId.value === roomId) {
       // 현재 보고있는 방이면 debounce read 처리 (1초)
       clearTimeout(readDebounceTimer)

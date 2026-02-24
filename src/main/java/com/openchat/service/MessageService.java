@@ -45,7 +45,7 @@ public class MessageService {
         ChatMessage message = new ChatMessage(key, request.sender(), request.content(), now, seq);
         messageRepository.save(message);
 
-        return new MessageResponse(messageId, request.sender(), request.content(), now, seq);
+        return new MessageResponse(messageId, request.sender(), request.content(), now, seq, 0);
     }
 
     public MessagePage getMessages(long roomId, int limit, String cursor) {
@@ -80,7 +80,8 @@ public class MessageService {
                         m.getSender(),
                         m.getContent(),
                         m.getCreatedAt(),
-                        m.getSeq()
+                        m.getSeq(),
+                        0
                 ));
             }
         }

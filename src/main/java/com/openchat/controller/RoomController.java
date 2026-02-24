@@ -100,7 +100,10 @@ public class RoomController {
     @PostMapping("/{roomId}/read")
     public ResponseEntity<Void> markAsRead(@PathVariable Long roomId, HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute("userId");
-        readPositionService.markAsRead(userId, roomId);
+        long seq = readPositionService.markAsRead(userId, roomId);
+        // STOMP으로 읽음 이벤트 broadcast
+        messagingTemplate.convertAndSend("/topic/room." + roomId,
+                Map.of("type", "READ", "userId", String.valueOf(userId), "seq", seq));
         return ResponseEntity.ok().build();
     }
 
@@ -109,6 +112,21 @@ public class RoomController {
             @PathVariable Long roomId,
             @RequestParam(defaultValue = "50") int limit,
             @RequestParam(required = false) String before) {
-        return ResponseEntity.ok(messageService.getMessages(roomId, limit, before));
+        MessagePage page = messageService.getMessages(roomId, limit, before);
+
+        // 참여자 수 + read_positions로 메시지별 unreadCount 계산
+        int participantCount = participantService.getParticipants(roomId).size();
+        List<Long> seqs = page.messages().stream()
+                .map(MessageResponse::seq)
+                .filter(s -> s != null)
+                .toList();
+        Map<Long, Integer> unreadMap = readPositionService.getMessageUnreadCounts(roomId, participantCount, seqs);
+
+        List<MessageResponse> enriched = page.messages().stream()
+                .map(m -> new MessageResponse(m.messageId(), m.sender(), m.content(), m.createdAt(), m.seq(),
+                        m.seq() != null ? unreadMap.getOrDefault(m.seq(), 0) : 0))
+                .toList();
+
+        return ResponseEntity.ok(new MessagePage(enriched, page.nextCursor()));
     }
 }

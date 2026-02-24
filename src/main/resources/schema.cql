@@ -31,3 +31,12 @@ CREATE TABLE IF NOT EXISTS read_positions (
     updated_at   TIMESTAMP,
     PRIMARY KEY (user_id, room_id)
 );
+
+-- 방별 읽은 위치 (메시지별 읽음 수 계산용)
+CREATE TABLE IF NOT EXISTS read_positions_by_room (
+    room_id      BIGINT,
+    user_id      BIGINT,
+    last_seq     BIGINT,
+    updated_at   TIMESTAMP,
+    PRIMARY KEY (room_id, user_id)
+);

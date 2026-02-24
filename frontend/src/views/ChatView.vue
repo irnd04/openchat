@@ -8,12 +8,21 @@
     <div class="chat-body">
       <div ref="messagesEl" class="messages" @scroll="onScroll">
         <div v-for="(msg, i) in messages" :key="i"
-             :class="msg.system ? 'system-message' : 'message-bubble ' + (msg.sender === auth.nickname ? 'mine' : 'others')">
+             :class="msg.system ? 'system-message' : 'message-row ' + (msg.sender === auth.nickname ? 'mine' : 'others')">
           <template v-if="msg.system">{{ msg.text }}</template>
           <template v-else>
-            <div class="sender">{{ msg.sender }}</div>
-            <div>{{ msg.content }}</div>
-            <div class="time">{{ formatTime(msg.createdAt) }}</div>
+            <div class="msg-meta" v-if="msg.sender === auth.nickname">
+              <span v-if="msg.unreadCount > 0" class="read-count">{{ msg.unreadCount }}</span>
+              <span class="time">{{ formatTime(msg.createdAt) }}</span>
+            </div>
+            <div class="message-bubble" :class="msg.sender === auth.nickname ? 'mine' : 'others'">
+              <div class="sender">{{ msg.sender }}</div>
+              <div>{{ msg.content }}</div>
+            </div>
+            <div class="msg-meta" v-if="msg.sender !== auth.nickname">
+              <span v-if="msg.unreadCount > 0" class="read-count">{{ msg.unreadCount }}</span>
+              <span class="time">{{ formatTime(msg.createdAt) }}</span>
+            </div>
           </template>
         </div>
       </div>
@@ -77,6 +86,16 @@ onMounted(async () => {
       messages.value.push({ system: true, text: `${data.nickname}님이 퇴장했습니다.` })
     } else if (data.type === 'ROOM_DELETED') {
       alert('채팅방이 삭제되었습니다.')
+      return
+    } else if (data.type === 'READ') {
+      // 읽음 이벤트: 본인의 READ는 이미 서버 계산에 반영되므로 무시
+      if (String(data.userId) === String(auth.userId)) return
+      const readSeq = data.seq
+      for (const msg of messages.value) {
+        if (!msg.system && msg.seq && msg.seq <= readSeq && msg.unreadCount > 0) {
+          msg.unreadCount--
+        }
+      }
       return
     } else {
       messages.value.push(data)

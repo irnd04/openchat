@@ -3,6 +3,7 @@ package com.openchat.controller;
 import com.openchat.dto.MessageResponse;
 import com.openchat.dto.SendMessageRequest;
 import com.openchat.service.MessageService;
+import com.openchat.service.ParticipantService;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
@@ -15,9 +16,11 @@ import java.util.Map;
 public class ChatController {
 
     private final MessageService messageService;
+    private final ParticipantService participantService;
 
-    public ChatController(MessageService messageService) {
+    public ChatController(MessageService messageService, ParticipantService participantService) {
         this.messageService = messageService;
+        this.participantService = participantService;
     }
 
     private String getNickname(SimpMessageHeaderAccessor accessor) {
@@ -37,6 +40,13 @@ public class ChatController {
                                        SimpMessageHeaderAccessor accessor) {
         long id = Long.parseLong(roomId);
         String nickname = getNickname(accessor);
-        return messageService.saveMessage(id, new SendMessageRequest(nickname, request.content()));
+        MessageResponse saved = messageService.saveMessage(id, new SendMessageRequest(nickname, request.content()));
+
+        // 새 메시지의 unreadCount = 참여자수 - 1 (본인 제외)
+        int participantCount = participantService.getParticipants(id).size();
+        int unreadCount = Math.max(0, participantCount - 1);
+
+        return new MessageResponse(saved.messageId(), saved.sender(), saved.content(),
+                saved.createdAt(), saved.seq(), unreadCount);
     }
 }
