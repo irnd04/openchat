@@ -1,7 +1,6 @@
 <template>
   <div class="chat-container">
     <div class="chat-header">
-      <button id="back-btn" @click="leave">&larr; 나가기</button>
       <h3>{{ roomName }}</h3>
       <span class="participant-badge">{{ participants.length }}명</span>
     </div>
@@ -36,17 +35,17 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import api from '../services/api'
 import * as stomp from '../services/stomp'
 
-const route = useRoute()
-const router = useRouter()
+const props = defineProps({
+  roomId: { type: String, required: true },
+  roomName: { type: String, default: '' }
+})
+
 const auth = useAuthStore()
 
-const roomId = route.params.roomId
-const roomName = ref('')
 const messages = ref([])
 const participants = ref([])
 const messageInput = ref('')
@@ -58,15 +57,8 @@ let msgSub = null
 let partSub = null
 
 onMounted(async () => {
-  // 방 이름 조회
-  try {
-    const { data: rooms } = await api.get('/rooms')
-    const room = rooms.find(r => String(r.roomId) === String(roomId))
-    if (room) roomName.value = room.roomName
-  } catch {}
-
   // 메시지 히스토리 로드
-  const { data: page } = await api.get(`/rooms/${roomId}/messages?limit=50`)
+  const { data: page } = await api.get(`/rooms/${props.roomId}/messages?limit=50`)
   nextCursor.value = page.nextCursor
   messages.value = page.messages.reverse()
 
@@ -76,14 +68,13 @@ onMounted(async () => {
   // STOMP 연결 + 구독
   await stomp.connect(auth.token)
 
-  msgSub = stomp.subscribe(`/topic/room.${roomId}`, data => {
+  msgSub = stomp.subscribe(`/topic/room.${props.roomId}`, data => {
     if (data.type === 'JOIN') {
       messages.value.push({ system: true, text: `${data.nickname}님이 입장했습니다.` })
     } else if (data.type === 'LEAVE') {
       messages.value.push({ system: true, text: `${data.nickname}님이 퇴장했습니다.` })
     } else if (data.type === 'ROOM_DELETED') {
       alert('채팅방이 삭제되었습니다.')
-      router.push('/lobby')
       return
     } else {
       messages.value.push(data)
@@ -91,32 +82,24 @@ onMounted(async () => {
     nextTick(() => scrollToBottom())
   })
 
-  partSub = stomp.subscribe(`/topic/room.${roomId}.participants`, data => {
+  partSub = stomp.subscribe(`/topic/room.${props.roomId}.participants`, data => {
     participants.value = data
   })
 
-  // 입장 알림
-  stomp.send(`/app/chat.join/${roomId}`)
+  stomp.send(`/app/chat.join/${props.roomId}`)
 })
 
 onUnmounted(() => {
   if (msgSub) msgSub.unsubscribe()
   if (partSub) partSub.unsubscribe()
-  // disconnect하지 않음 — SPA에서 연결 유지
-  // 서버의 SessionDisconnectEvent는 실제 WebSocket 끊길 때만 발생
-  // 방을 나갈 때는 chat.leave를 보내서 참여자 정리
-  stomp.send(`/app/chat.leave/${roomId}`)
+  stomp.send(`/app/chat.leave/${props.roomId}`)
 })
 
 function sendMessage() {
   const content = messageInput.value.trim()
   if (!content) return
-  stomp.send(`/app/chat.sendMessage/${roomId}`, { content })
+  stomp.send(`/app/chat.sendMessage/${props.roomId}`, { content })
   messageInput.value = ''
-}
-
-function leave() {
-  router.push('/lobby')
 }
 
 async function onScroll() {
@@ -128,12 +111,10 @@ async function onScroll() {
 
   try {
     const { data: page } = await api.get(
-      `/rooms/${roomId}/messages?limit=50&before=${encodeURIComponent(nextCursor.value)}`)
+      `/rooms/${props.roomId}/messages?limit=50&before=${encodeURIComponent(nextCursor.value)}`)
     nextCursor.value = page.nextCursor
-
     const older = page.messages.reverse()
     messages.value = [...older, ...messages.value]
-
     await nextTick()
     el.scrollTop = el.scrollHeight - prevHeight
   } finally {

@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import api from '../services/api'
-import router from '../router'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('token') || '')
@@ -49,7 +48,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   function logout() {
     clear()
-    router.push('/login')
   }
 
   return { token, refreshToken, nickname, isAuthenticated, login, signup, refresh, logout, save, clear }
