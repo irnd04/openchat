@@ -13,3 +13,4 @@ build/
 .vscode/
 out/
 .DS_Store
+*평가*.txt
