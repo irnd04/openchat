@@ -74,9 +74,10 @@ public class RoomController {
     }
 
     @GetMapping("/{roomId}/messages")
-    public ResponseEntity<List<MessageResponse>> getMessages(
+    public ResponseEntity<MessagePage> getMessages(
             @PathVariable UUID roomId,
-            @RequestParam(defaultValue = "50") int limit) {
-        return ResponseEntity.ok(messageService.getMessages(roomId, limit));
+            @RequestParam(defaultValue = "50") int limit,
+            @RequestParam(required = false) String before) {
+        return ResponseEntity.ok(messageService.getMessages(roomId, limit, before));
     }
 }

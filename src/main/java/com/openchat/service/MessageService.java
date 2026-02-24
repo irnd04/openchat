@@ -1,5 +1,6 @@
 package com.openchat.service;
 
+import com.openchat.dto.MessagePage;
 import com.openchat.dto.MessageResponse;
 import com.openchat.dto.SendMessageRequest;
 import com.openchat.model.ChatMessage;
@@ -17,6 +18,8 @@ import java.util.UUID;
 
 @Service
 public class MessageService {
+
+    private static final int MAX_BUCKET_SCAN = 30;
 
     private final MessageRepository messageRepository;
 
@@ -40,14 +43,32 @@ public class MessageService {
         return new MessageResponse(messageId, request.sender(), request.content(), now);
     }
 
-    public List<MessageResponse> getMessages(UUID roomId, int limit) {
-        int todayBucket = computeBucket(Instant.now());
+    public MessagePage getMessages(UUID roomId, int limit, String cursor) {
+        int startBucket;
+        UUID beforeMessageId;
+
+        if (cursor != null) {
+            int sep = cursor.indexOf('_');
+            startBucket = Integer.parseInt(cursor.substring(0, sep));
+            beforeMessageId = UUID.fromString(cursor.substring(sep + 1));
+        } else {
+            startBucket = computeBucket(Instant.now());
+            beforeMessageId = null;
+        }
+
         List<MessageResponse> messages = new ArrayList<>();
 
-        for (int i = 0; i <= 7 && messages.size() < limit; i++) {
-            int bucket = todayBucket - i;
+        for (int i = 0; i < MAX_BUCKET_SCAN && messages.size() < limit; i++) {
+            int bucket = startBucket - i;
             int remaining = limit - messages.size();
-            List<ChatMessage> found = messageRepository.findByRoomIdAndBucket(roomId, bucket, remaining);
+
+            List<ChatMessage> found;
+            if (i == 0 && beforeMessageId != null) {
+                found = messageRepository.findByRoomIdAndBucketBefore(roomId, bucket, beforeMessageId, remaining);
+            } else {
+                found = messageRepository.findByRoomIdAndBucket(roomId, bucket, remaining);
+            }
+
             for (ChatMessage m : found) {
                 messages.add(new MessageResponse(
                         m.getKey().getMessageId(),
@@ -57,6 +78,14 @@ public class MessageService {
                 ));
             }
         }
-        return messages;
+
+        String nextCursor = null;
+        if (messages.size() == limit) {
+            MessageResponse last = messages.getLast();
+            int lastBucket = computeBucket(last.createdAt());
+            nextCursor = lastBucket + "_" + last.messageId();
+        }
+
+        return new MessagePage(messages, nextCursor);
     }
 }

@@ -8,20 +8,22 @@
     const roomId = pathParts[pathParts.length - 1];
     let stompClient = null;
     let subscriptions = {};
+    let nextCursor = null;
+    let loadingMore = false;
 
     init();
 
     async function init() {
-        // 방 정보 로드
-        const roomRes = await Auth.apiFetch('/api/rooms/' + roomId + '/messages?limit=50');
-        if (!roomRes) return;
+        // 메시지 히스토리 로드
+        const msgRes = await Auth.apiFetch('/api/rooms/' + roomId + '/messages?limit=50');
+        if (!msgRes) return;
 
         // 입장
         await Auth.apiFetch('/api/rooms/' + roomId + '/join', { method: 'POST' });
 
-        // 메시지 히스토리 로드
-        const messages = await roomRes.json();
-        messages.reverse().forEach(m => appendMessage(m));
+        const page = await msgRes.json();
+        nextCursor = page.nextCursor;
+        page.messages.reverse().forEach(m => appendMessage(m));
 
         // 참여자 로드
         await loadParticipants();
@@ -35,7 +37,39 @@
             if (e.key === 'Enter') sendMessage();
         });
         document.getElementById('back-btn').addEventListener('click', leaveRoom);
+
+        // 스크롤 이벤트 - 위로 스크롤 시 이전 메시지 로드
+        document.getElementById('messages').addEventListener('scroll', onScroll);
+
         document.getElementById('message-input').focus();
+    }
+
+    async function onScroll(e) {
+        const container = e.target;
+        if (container.scrollTop > 0 || !nextCursor || loadingMore) return;
+
+        loadingMore = true;
+        const prevHeight = container.scrollHeight;
+
+        const res = await Auth.apiFetch(
+            '/api/rooms/' + roomId + '/messages?limit=50&before=' + encodeURIComponent(nextCursor));
+        if (!res) { loadingMore = false; return; }
+
+        const page = await res.json();
+        nextCursor = page.nextCursor;
+
+        // 이전 메시지를 상단에 prepend (역순으로 넣어야 시간순)
+        const messages = page.messages.reverse();
+        const fragment = document.createDocumentFragment();
+        messages.forEach(m => {
+            const div = createMessageElement(m);
+            fragment.appendChild(div);
+        });
+        container.insertBefore(fragment, container.firstChild);
+
+        // 스크롤 위치 유지
+        container.scrollTop = container.scrollHeight - prevHeight;
+        loadingMore = false;
     }
 
     function connectWebSocket() {
@@ -102,8 +136,7 @@
         updateParticipantList(await res.json());
     }
 
-    function appendMessage(msg) {
-        const container = document.getElementById('messages');
+    function createMessageElement(msg) {
         const div = document.createElement('div');
         const isMine = msg.sender === nickname;
         div.className = 'message-bubble ' + (isMine ? 'mine' : 'others');
@@ -116,7 +149,12 @@
             '<div class="sender">' + escapeHtml(msg.sender) + '</div>' +
             '<div>' + escapeHtml(msg.content) + '</div>' +
             '<div class="time">' + time + '</div>';
-        container.appendChild(div);
+        return div;
+    }
+
+    function appendMessage(msg) {
+        const container = document.getElementById('messages');
+        container.appendChild(createMessageElement(msg));
         container.scrollTop = container.scrollHeight;
     }
 
