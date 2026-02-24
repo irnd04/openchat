@@ -15,16 +15,35 @@
         <button @click="createRoom">+</button>
       </div>
 
+      <div class="room-tabs">
+        <button :class="{ active: !browsing }" @click="closeBrowse">내 채팅방</button>
+        <button :class="{ active: browsing }" @click="openBrowse">방 찾기</button>
+      </div>
+
       <div class="room-list">
-        <div v-for="room in rooms" :key="room.roomId"
-             class="room-item" :class="{ active: selectedRoomId === room.roomId }"
-             @click="selectRoom(room.roomId)">
-          <div class="room-info">
-            <div class="room-name">{{ room.roomName }}</div>
-            <div class="room-meta">{{ room.createdBy }}</div>
+        <template v-if="!browsing">
+          <div v-for="room in rooms" :key="room.roomId"
+               class="room-item" :class="{ active: selectedRoomId === room.roomId }"
+               @click="selectRoom(room.roomId)">
+            <div class="room-info">
+              <div class="room-name">{{ room.roomName }}</div>
+              <div class="room-meta">{{ room.createdBy }}</div>
+            </div>
+            <button class="btn-leave" @click.stop="leaveRoom(room)" title="나가기">←</button>
+            <button v-if="room.createdBy === auth.nickname" class="btn-delete" @click.stop="deleteRoom(room)">×</button>
           </div>
-          <button v-if="room.createdBy === auth.nickname" class="btn-delete" @click.stop="deleteRoom(room)">×</button>
-        </div>
+        </template>
+
+        <template v-else>
+          <div v-for="room in allRooms" :key="room.roomId" class="room-item">
+            <div class="room-info">
+              <div class="room-name">{{ room.roomName }}</div>
+              <div class="room-meta">{{ room.createdBy }}</div>
+            </div>
+            <button v-if="isJoined(room.roomId)" class="btn-joined" disabled>참여중</button>
+            <button v-else class="btn-join" @click.stop="joinRoom(room)">참여</button>
+          </div>
+        </template>
       </div>
     </aside>
 
@@ -50,6 +69,8 @@ const rooms = ref([])
 const roomName = ref('')
 const selectedRoomId = ref(null)
 const selectedRoomName = ref('')
+const browsing = ref(false)
+const allRooms = ref([])
 
 onMounted(async () => {
   if (auth.isAuthenticated) {
@@ -58,7 +79,7 @@ onMounted(async () => {
 })
 
 async function loadRooms() {
-  const { data } = await api.get('/rooms')
+  const { data } = await api.get('/rooms/my')
   rooms.value = data
 }
 
@@ -75,6 +96,38 @@ function selectRoom(roomId) {
   const room = rooms.value.find(r => r.roomId === roomId)
   selectedRoomId.value = roomId
   selectedRoomName.value = room?.roomName || ''
+  browsing.value = false
+}
+
+async function openBrowse() {
+  const { data } = await api.get('/rooms')
+  allRooms.value = data
+  browsing.value = true
+}
+
+function closeBrowse() {
+  browsing.value = false
+}
+
+function isJoined(roomId) {
+  return rooms.value.some(r => r.roomId === roomId)
+}
+
+async function joinRoom(room) {
+  const { data } = await api.post(`/rooms/${room.roomId}/join`)
+  rooms.value.unshift(data)
+  browsing.value = false
+  selectRoom(data.roomId)
+}
+
+async function leaveRoom(room) {
+  if (!confirm('채팅방을 나가시겠습니까?')) return
+  await api.delete(`/rooms/${room.roomId}/leave`)
+  rooms.value = rooms.value.filter(r => r.roomId !== room.roomId)
+  if (selectedRoomId.value === room.roomId) {
+    selectedRoomId.value = null
+    selectedRoomName.value = ''
+  }
 }
 
 async function deleteRoom(room) {

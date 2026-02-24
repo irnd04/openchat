@@ -16,10 +16,12 @@ import java.util.Optional;
 public class RoomService {
 
     private final RoomRepository roomRepository;
+    private final ParticipantService participantService;
     private final TSID.Factory tsidFactory;
 
-    public RoomService(RoomRepository roomRepository, TSID.Factory tsidFactory) {
+    public RoomService(RoomRepository roomRepository, ParticipantService participantService, TSID.Factory tsidFactory) {
         this.roomRepository = roomRepository;
+        this.participantService = participantService;
         this.tsidFactory = tsidFactory;
     }
 
@@ -27,12 +29,19 @@ public class RoomService {
         Instant now = Instant.now();
         Room room = Room.create(tsidFactory.generate().toLong(), request.roomName(), request.nickname(), now);
         roomRepository.save(room);
+        participantService.joinRoom(room.getId(), request.nickname());
 
         return new RoomResponse(room.getId(), request.roomName(), request.nickname(), now);
     }
 
     public List<RoomResponse> listRooms() {
         return roomRepository.findAllByOrderByCreatedAtDesc().stream()
+                .map(r -> new RoomResponse(r.getId(), r.getName(), r.getCreatedBy(), r.getCreatedAt()))
+                .toList();
+    }
+
+    public List<RoomResponse> listMyRooms(String nickname) {
+        return roomRepository.findRoomsByNickname(nickname).stream()
                 .map(r -> new RoomResponse(r.getId(), r.getName(), r.getCreatedBy(), r.getCreatedAt()))
                 .toList();
     }

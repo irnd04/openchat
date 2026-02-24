@@ -65,6 +65,10 @@ onMounted(async () => {
   await nextTick()
   scrollToBottom()
 
+  // 참여자 목록 로드
+  const { data: parts } = await api.get(`/rooms/${props.roomId}/participants`)
+  participants.value = parts
+
   // STOMP 연결 + 구독
   await stomp.connect(auth.token)
 
@@ -85,14 +89,11 @@ onMounted(async () => {
   partSub = stomp.subscribe(`/topic/room.${props.roomId}.participants`, data => {
     participants.value = data
   })
-
-  stomp.send(`/app/chat.join/${props.roomId}`)
 })
 
 onUnmounted(() => {
   if (msgSub) msgSub.unsubscribe()
   if (partSub) partSub.unsubscribe()
-  stomp.send(`/app/chat.leave/${props.roomId}`)
 })
 
 function sendMessage() {

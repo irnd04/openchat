@@ -7,6 +7,7 @@ import com.openchat.service.RoomService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,11 +20,14 @@ public class RoomController {
     private final RoomService roomService;
     private final ParticipantService participantService;
     private final MessageService messageService;
+    private final SimpMessagingTemplate messagingTemplate;
 
-    public RoomController(RoomService roomService, ParticipantService participantService, MessageService messageService) {
+    public RoomController(RoomService roomService, ParticipantService participantService,
+                          MessageService messageService, SimpMessagingTemplate messagingTemplate) {
         this.roomService = roomService;
         this.participantService = participantService;
         this.messageService = messageService;
+        this.messagingTemplate = messagingTemplate;
     }
 
     @PostMapping
@@ -33,22 +37,36 @@ public class RoomController {
         return ResponseEntity.ok(room);
     }
 
+    @GetMapping("/my")
+    public ResponseEntity<List<RoomResponse>> listMyRooms(HttpServletRequest httpRequest) {
+        String nickname = (String) httpRequest.getAttribute("nickname");
+        return ResponseEntity.ok(roomService.listMyRooms(nickname));
+    }
+
     @GetMapping
     public ResponseEntity<List<RoomResponse>> listRooms() {
         return ResponseEntity.ok(roomService.listRooms());
     }
 
     @PostMapping("/{roomId}/join")
-    public ResponseEntity<Void> joinRoom(@PathVariable Long roomId, HttpServletRequest httpRequest) {
+    public ResponseEntity<RoomResponse> joinRoom(@PathVariable Long roomId, HttpServletRequest httpRequest) {
         String nickname = (String) httpRequest.getAttribute("nickname");
         participantService.joinRoom(roomId, nickname);
-        return ResponseEntity.ok().build();
+
+        messagingTemplate.convertAndSend("/topic/room." + roomId, Map.of("type", "JOIN", "nickname", nickname));
+        messagingTemplate.convertAndSend("/topic/room." + roomId + ".participants", participantService.getParticipants(roomId));
+
+        return ResponseEntity.ok(roomService.getRoom(roomId).orElse(null));
     }
 
     @DeleteMapping("/{roomId}/leave")
     public ResponseEntity<Void> leaveRoom(@PathVariable Long roomId, HttpServletRequest httpRequest) {
         String nickname = (String) httpRequest.getAttribute("nickname");
         participantService.leaveRoom(roomId, nickname);
+
+        messagingTemplate.convertAndSend("/topic/room." + roomId, Map.of("type", "LEAVE", "nickname", nickname));
+        messagingTemplate.convertAndSend("/topic/room." + roomId + ".participants", participantService.getParticipants(roomId));
+
         return ResponseEntity.ok().build();
     }
 
