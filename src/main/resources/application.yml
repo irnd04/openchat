@@ -4,7 +4,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/openchat
     username: root
-    password: openchat
+    password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
   sql:
     init:
